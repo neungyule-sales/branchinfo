@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>신규 엔이오더 사이트 지사 교육 참석자 명단 및 기본정보 입력 요청</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --ink:#17233d; --muted:#6a7385; --line:#e3e7ef; --paper:#eef1f6; --surface:#fff;
+    --primary:#1f3a68; --accent:#2563c9; --accent-soft:#eaf1fd;
+    --ok:#1f7a52; --ok-soft:#e7f5ee; --warn:#a9670e; --warn-soft:#fef3e2;
+    --danger:#c22f3e; --danger-soft:#fdecee; --elt:#0f766e; --elt-soft:#e3f4f1;
+    --shadow:0 1px 2px rgba(20,35,70,.06),0 8px 24px rgba(20,35,70,.06);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;padding-top:46px}
+  .homebar{position:fixed;top:0;left:0;right:0;height:46px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:70;display:flex;align-items:center;padding:0 16px}
+  .homebar a{font-weight:800;font-size:13.5px;color:var(--primary);text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 110px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .btn{font:inherit;font-weight:700;font-size:15px;border-radius:11px;cursor:pointer;border:1.5px solid transparent;padding:13px 20px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1f57b8}
+  .btn.primary:disabled{background:#b7c4dc;cursor:not-allowed}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.sm{padding:9px 14px;font-size:13.5px;border-radius:9px}
+  input,select,textarea{font:inherit}
+  section.view{display:none}
+  section.view.active{display:block}
+
+  #view-gate{display:none}
+  #view-gate.active{min-height:calc(100vh - 46px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-card{width:100%;max-width:440px;padding:34px 30px 30px}
+  .gate-card h1{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--primary);text-align:center;line-height:1.4}
+  .gate-card h1 .t-sub{display:block;font-size:13.5px;font-weight:700;color:var(--accent);margin-bottom:5px;letter-spacing:0}
+  .gate-card .sub{margin:0 0 24px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .gate-tabs{display:flex;background:#f0f3f8;border-radius:10px;padding:4px;margin-bottom:22px}
+  .gate-tabs button{flex:1;border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--muted);padding:10px;border-radius:8px;cursor:pointer}
+  .gate-tabs button.on{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(20,35,70,.12)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:7px}
+  .field input,.field textarea{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+  .field textarea{resize:vertical;min-height:70px;line-height:1.5}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field .help{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .field.changed input,.field.changed textarea{background:#fffbe6;border-color:#e9c46a}
+  .field .orig{font-size:12px;color:var(--warn);margin-top:5px;display:none;white-space:pre-wrap}
+  .field.changed .orig{display:block}
+  .field.missing input,.field.missing textarea{border-color:var(--danger);background:#fff6f6}
+  .req{color:var(--danger)}
+  .gate-err{display:none;background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-bottom:14px}
+  .gate-err.show{display:block}
+  .gate-card .btn{width:100%}
+
+  header.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;color:var(--primary)}
+  .who{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+  .who b{color:var(--ink)}
+  .chip{font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .chip.elt{background:var(--elt-soft);color:var(--elt)}
+  .chip.admin{background:#f3e8fd;color:#7239c9}
+  .tgt{display:block;width:max-content;margin:0 auto 12px;font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:7px;border:1.5px solid}
+  .tgt.mid{color:#2563c9;border-color:#2563c9}
+  .tgt.elt{color:#0f766e;border-color:#0f766e}
+  .tgt.all{color:#7239c9;border-color:#7239c9}
+
+  .status-strip{padding:15px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:12.5px}
+  .pill.done{background:var(--ok-soft);color:var(--ok)}
+  .pill.todo{background:var(--warn-soft);color:var(--warn)}
+  .status-strip .when{color:var(--muted);font-size:13px}
+
+  .guide{padding:20px 22px;line-height:1.7;border-bottom:1px solid var(--line)}
+  .guide h2{margin:0 0 10px;font-size:16px;font-weight:800;color:var(--primary)}
+  .guide ol{margin:0;padding-left:20px}
+  .guide li{margin-bottom:7px;font-size:14px}
+  .guide li b{color:var(--primary)}
+  .sec{padding:20px 22px;border-bottom:1px solid var(--line)}
+  .sec:last-child{border-bottom:0}
+  .sec h3{margin:0 0 14px;font-size:15px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec h3 small{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .info-grid div{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .info-grid span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+  .info-grid b{font-size:14.5px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 14px}
+  .form-grid .wide{grid-column:1/-1}
+  .agree-check{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;cursor:pointer;line-height:1.5}
+  .agree-check input{width:19px;height:19px;margin-top:1px;accent-color:var(--accent);cursor:pointer}
+  .agree-check b{color:var(--primary)}
+  .day-pick{display:flex;gap:10px;flex-wrap:wrap}
+  .day-pick label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:11px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;background:#fff}
+  .day-pick input{width:18px;height:18px;accent-color:var(--accent)}
+  .day-pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--primary)}
+  .day-pick.missing label{border-color:var(--danger);background:#fff6f6}
+
+  .submitbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);border-top:1px solid var(--line);z-index:50}
+  .submitbar .inner{max-width:1040px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+  .submitbar .sums{font-size:13px;color:var(--muted)}
+  .submitbar .sums b{font-size:17px;color:var(--warn);margin:0 3px}
+  .submitbar .btn{min-width:150px}
+
+  .sum-head{padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .progress{flex:1;min-width:240px}
+  .progress .nums{font-size:14px;margin-bottom:6px}
+  .progress .nums b{font-size:20px;color:var(--primary);font-variant-numeric:tabular-nums}
+  .track{height:9px;background:#e4e9f1;border-radius:999px;overflow:hidden}
+  .track>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 18px 18px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfe}
+  .kpi .k-name{font-size:12.5px;color:var(--muted)}
+  .kpi .k-val{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--primary)}
+  .table-tools{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;align-items:center}
+  .table-tools input{flex:1;min-width:180px;font-size:14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+  .table-tools select{font-size:14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .table-scroll{overflow:auto;border-top:1px solid var(--line);max-height:600px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:9px 11px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+  td.addr{white-space:normal;min-width:240px;max-width:340px}
+  thead th{position:sticky;top:0;background:#f5f7fb;font-weight:700;color:var(--primary);z-index:2}
+  tbody tr:hover{background:#f7f9fc}
+  tr.notsub td{color:#9aa2b1}
+  td.chg{background:#fffbe6}
+  .s-badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .s-badge.done{background:var(--ok-soft);color:var(--ok)}
+  .s-badge.todo{background:var(--warn-soft);color:var(--warn)}
+  .note{font-size:12.5px;color:var(--muted);padding:14px 18px 16px;line-height:1.55}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);opacity:0;transition:.25s;z-index:100;font-size:14px;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:560px){ .submitbar .inner{flex-direction:column;align-items:stretch;gap:8px} .submitbar .btn{width:100%} }
+</style>
+</head>
+<body>
+<div class="homebar"><a href="https://neungyule-sales.github.io/">← NE능률 참여 홈</a></div>
+
+<section id="view-gate" class="view active">
+  <div class="card gate-card">
+    <span class="tgt" id="tgtBadge"></span>
+    <h1>신규 엔이오더 사이트<br/>지사 교육 참석자 명단 및<br/>기본정보 입력 요청</h1>
+    <p class="sub">거래처코드로 로그인해 엔이오더 지사 교육 참석자와<br/>지사 정보를 입력해 주세요.</p>
+    <div class="gate-tabs">
+      <button id="gt-branch" class="on" onclick="gateTab('branch')">지사 로그인</button>
+      <button id="gt-admin" onclick="gateTab('admin')">관리자</button>
+    </div>
+    <div class="gate-err" id="gateErr"></div>
+    <div id="gate-branch">
+      <div class="field">
+        <label for="loginCode">거래처코드 (아이디) <span class="req" style="font-weight:700;">* 대문자 입력 요망</span></label>
+        <input id="loginCode" type="text" autocomplete="off" placeholder="예: C009999" maxlength="10" style="text-transform:uppercase;" />
+        <div class="help">중고등·ELT 코드를 모두 가진 지사는 코드별로 각각 입력해 주세요.</div>
+      </div>
+      <button class="btn primary" onclick="loginBranch()">입장하기</button>
+    </div>
+    <div id="gate-admin" style="display:none;">
+      <div class="field">
+        <label for="adminPw">관리자 비밀번호</label>
+        <input id="adminPw" type="password" autocomplete="off" placeholder="비밀번호 입력" />
+      </div>
+      <button class="btn primary" onclick="loginAdmin()">관리자 모드 입장</button>
+    </div>
+    <a href="https://neungyule-sales.github.io/" style="display:block;text-align:center;margin-top:18px;font-size:13.5px;font-weight:700;color:var(--muted);text-decoration:none;">← 참여 홈페이지로 돌아가기</a>
+  </div>
+</section>
+
+<section id="view-branch" class="view">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><h1>엔이오더 사이트 지사 교육 참석자 명단 및 기본정보 입력</h1></div>
+      <div class="who">
+        <span class="chip" id="meType"></span>
+        <span><b id="meName"></b> (<span id="meCode"></span>)</span>
+        <button class="btn ghost sm" onclick="logout()">로그아웃</button>
+      </div>
+    </header>
+    <div class="card status-strip" id="branchStatus"></div>
+    <div class="card">
+      <div class="guide">
+        <h2>작성 안내</h2>
+        <ol>
+          <li>신규 <b>엔이오더 사이트 지사 교육 참석자 명단 및 기본정보</b> 입력을 요청드립니다. 아래 <b>실무 담당자</b> 칸에 참석자를 입력해 주세요.</li>
+          <li>교육 참석 일자 <b>12/21(월)</b> 또는 <b>12/22(화)</b> 중 하나를 선택해 주세요.</li>
+          <li>입력하신 실무 담당자는 이후 <b>조사·공지 안내</b>도 받게 됩니다.</li>
+          <li>등록된 지사 정보를 확인하고 바뀐 항목만 수정해 주세요. <b>변경 사항이 없어도</b> 확인 체크 후 제출해 주세요.</li>
+          <li>대표 휴대폰 번호는 보안상 미리 표시하지 않습니다. <b>직접 입력</b>해 주세요.</li>
+          <li>수정한 항목은 노란색으로 표시되며, 기존 값이 아래에 함께 보입니다.</li>
+        </ol>
+      </div>
+      <div class="sec">
+        <h3>등록 정보 <small>(변경이 필요하면 아래 '요청 사항'에 적어 주세요)</small></h3>
+        <div class="info-grid" id="infoGrid"></div>
+      </div>
+      <div class="sec">
+        <h3>지사 정보</h3>
+        <div class="form-grid" id="formGrid"></div>
+      </div>
+      <div class="sec">
+        <h3>실무 담당자 <small>(엔이오더 지사 교육 참석자 / 조사·공지 안내 받을 분)</small></h3>
+        <div class="form-grid">
+          <div class="field"><label for="mgrName">성명 <span class="req">*</span></label><input id="mgrName" type="text" maxlength="20" placeholder="예: 홍길동" /></div>
+          <div class="field"><label for="mgrPhone">연락처 <span class="req">*</span></label><input id="mgrPhone" type="tel" maxlength="20" placeholder="예: 010-1234-5678" /></div>
+          <div class="field"><label for="mgrEmail">이메일 주소 <span class="req">*</span></label><input id="mgrEmail" type="email" maxlength="60" placeholder="예: gildong@company.co.kr" /></div>
+          <div class="field wide"><label>교육 참석 일자 <span class="req">*</span></label>
+            <div class="day-pick" id="dayPick">
+              <label><input type="radio" name="day" value="12/21(월)" /> 12/21(월)</label>
+              <label><input type="radio" name="day" value="12/22(화)" /> 12/22(화)</label>
+            </div>
+          </div>
+          <div class="field wide"><label for="memo">요청 사항 (선택)</label><textarea id="memo" maxlength="500" placeholder="예: 상호 변경 예정(1월), 배송지가 사무실 주소와 다름 등"></textarea></div>
+        </div>
+      </div>
+      <div class="sec">
+        <label class="agree-check"><input type="checkbox" id="agreeChk" /><span><b>위 지사 정보가 정확함을 확인하였습니다.</b></span></label>
+      </div>
+    </div>
+  </div>
+  <div class="submitbar">
+    <div class="inner">
+      <div class="sums">수정한 항목<b id="chgCnt">0</b>개</div>
+      <button class="btn primary" id="submitBtn" onclick="submitBranch()">제출하기</button>
+    </div>
+  </div>
+</section>
+
+<section id="view-admin" class="view">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><h1>엔이오더 사이트 지사 교육 참석자 명단 및 기본정보 취합 현황 (관리자)</h1></div>
+      <div class="who">
+        <span class="chip admin">관리자</span>
+        <button class="btn ghost sm" onclick="loadAdmin()">새로고침</button>
+        <button class="btn ghost sm" onclick="logout()">로그아웃</button>
+      </div>
+    </header>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sum-head">
+        <div class="progress">
+          <div class="nums"><b id="subCount">0</b> / <span id="totalCount">0</span> 지사 제출 완료</div>
+          <div class="track"><i id="subBar" style="width:0%"></i></div>
+        </div>
+        <button class="btn primary" onclick="exportXlsx()">엑셀(.xlsx) 내려받기</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="card">
+      <div class="table-tools">
+        <input id="brQ" type="text" placeholder="검색 (지사명/코드/소재지/주소)" oninput="renderTable()" />
+        <select id="fType" onchange="renderTable()"><option value="all">전체 구분</option><option>중고등</option><option>ELT</option></select>
+        <select id="fRegion" onchange="renderTable()"><option value="all">전체 지역</option></select>
+        <select id="fRep" onchange="renderTable()"><option value="all">전체 본사 담당자</option></select>
+        <select id="fSub" onchange="renderTable()"><option value="all">전체 제출 상태</option><option value="done">제출 완료</option><option value="todo">미제출</option><option value="chg">변경 신고</option></select>
+        <select id="fDay" onchange="renderTable()"><option value="all">전체 참석일</option><option>12/21(월)</option><option>12/22(화)</option></select>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>지역</th><th>구분</th><th>소재지</th><th>군별</th><th>거래처코드</th><th>지사명</th><th>마감시간</th><th>대표자</th><th>사무실번호</th><th>팩스</th><th>휴대폰</th><th>주 소</th><th>본사 담당자</th><th>참석자(실무 담당자)</th><th>참석자 연락처</th><th>참석자 이메일</th><th>참석일</th><th>변경</th><th>요청 사항</th><th>제출</th><th>최근 저장</th></tr></thead>
+          <tbody id="brBody"></tbody>
+        </table>
+      </div>
+      <p class="note">노란 칸은 지사가 기존 값과 다르게 제출한 항목입니다. 미제출 지사는 기존 등록 정보로 표시됩니다(휴대폰 제외).</p>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 설정 ============ */
+const API_URL = "https://script.google.com/macros/s/AKfycbx5vEGtA3XLgO8h4YAW5FxhyHsRV3VljNySw1SIfrFFTdJuMfHBCTqi5Gq9PyhJmtcO/exec";
+const KEY_PREFIX = "NEO27-";   // 엔이오더 지사 참석자 명단 데이터 구분용
+/* 조사 대상: "mid"=중고등 전용, "elt"=ELT 전용, "all"=중고등·ELT 공용 */
+const TARGET = "all";
+const ADMIN_PW = "neungyule12!";
+
+/* 기준명단: 중고등·ELT 통합 리스트(27년) — c:코드 n:지사명 t:구분 rg:지역 a:소재지 g:군별 rep:본사담당자 cl:마감 ce:대표자 te:사무실 fx:팩스 ad:주소 */
+const BRANCHES = [{"c":"C001119","n":"갑 진 사","t":"중고등","rg":"서울","a":"강동/송파","g":"1군","rep":"조범열","cl":"16시","ce":"임형석","te":"478-0557","fx":"475-0556","ad":"경기도 하남시감북동 447-2"},{"c":"C001107","n":"푸른언덕","t":"중고등","rg":"서울","a":"강남/서초","g":"1군","rep":"조범열","cl":"16시","ce":"정용주/김정란","te":"596-2000","fx":"3471-0245","ad":"경기도 성남시 수정구 사송로 80번길23(사송동)"},{"c":"C001128","n":"지혜의샘","t":"중고등","rg":"서울","a":"관악/동작","g":"1군","rep":"이경구","cl":"11시","ce":"김상영","te":"031-968-9874","fx":"031-964-9874","ad":"경기도 고양시 일산동구 사리현로 24-21"},{"c":"C001584","n":"서남도서","t":"중고등","rg":"서울","a":"영등포/구로.금천","g":"1군","rep":"조범열","cl":"11시","ce":"김건종","te":"070-7543-2049","fx":"070-7543-2048","ad":"서울시 구로구 개봉로6, 지하층(개봉동, 삼영빌딩)"},{"c":"C001101","n":"강 우 사","t":"중고등","rg":"서울","a":"강서/양천","g":"1군","rep":"조범열","cl":"11시","ce":"심문택","te":"3664-4106.7","fx":"3664-4129","ad":"서울시 강서구 등촌1동 656-54 베스틴빌딩 B1층"},{"c":"C001145","n":"서부서적","t":"중고등","rg":"서울","a":"서대문/은평","g":"1군","rep":"이우현","cl":"11시","ce":"김병선","te":"031-968-3103","fx":"031-968-3106","ad":"경기도 고양시 덕양구 고양대로1670번길 53-5(원흥동)"},{"c":"C001106","n":"주영도서","t":"중고등","rg":"서울","a":"성동/광진","g":"1군","rep":"이우현","cl":"11시","ce":"유춘재","te":"2245-9800","fx":"2245-9779","ad":"서울 동대문구 천호대길87길 14(장안동)"},{"c":"C001117","n":"홍지교육","t":"중고등","rg":"서울","a":"동대문/중랑","g":"1군","rep":"이우현","cl":"11시","ce":"심재만","te":"496-7500","fx":"496-2167","ad":"중랑구 신내동 413-3호 개풍빌딩"},{"c":"C004712","n":"고앤고에듀","t":"중고등","rg":"서울","a":"강북/성북","g":"1군","rep":"이경구","cl":"11시","ce":"이강석","te":"2219-5060","fx":"2219-5061","ad":"경기도 고양시 덕양구 통일로 140, A-434호(삼송테크노밸리)"},{"c":"C001571","n":"다훈교육","t":"중고등","rg":"서울","a":"마포/용산","g":"1군","rep":"조범열","cl":"11시","ce":"정재철","te":"031-932-0080","fx":"031-932-0015","ad":"경기도 파주시 교하로 1237-30(오도동 22번지)"},{"c":"C001201","n":"동대문(주)엠피시이엘티(ELT)","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"임진호","te":"02-922-0340","fx":"02-922-0341","ad":"서울시 동대문구 용두동 193-17 갑산빌딩 101호"},{"c":"C001342","n":"잉글리쉬카페(ELT)","t":"ELT","rg":"서울","a":"서울/경기","g":"","rep":"송정현","cl":"","ce":"홍성미","te":"02-924-0557","fx":"02-924-0558","ad":"서울시 동대문구 무학로 44길 8, 갑산빌딩 101호"},{"c":"C160258","n":"애니북스 (ELT)","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"정관우","te":"02-3142-7564","fx":"02-3142-7565","ad":"서울특별시 관악구 신림로 128, 지층 B02호(신림동)"},{"c":"C001203","n":"이엠북스","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"박완규","te":"02-990-8332","fx":"02-990-8057","ad":"경기도 의정부시 고산동 996-3(문충로74) 한강듀클래스 B동 309~314호"},{"c":"C001205","n":"강동 E+","t":"ELT","rg":"서울","a":"서울","g":"","rep":"조범열","cl":"","ce":"최성돈","te":"02-475-7905","fx":"02-475-8205","ad":"서울시 강동구 아리수로 427, 901호(강일동,중앙프라자)"},{"c":"C004715","n":"이북스(ELT)","t":"ELT","rg":"서울","a":"서울","g":"","rep":"조범열","cl":"","ce":"김미경","te":"02-442-8205","fx":"02-442-7905","ad":"서울시 강동구 아리수로 427 중앙프라자 지하3층 이북스"},{"c":"C001284","n":"강동 미래교육","t":"ELT","rg":"서울","a":"서울","g":"","rep":"조범열","cl":"","ce":"박인규","te":"02-487-6769","fx":"02-471-1450","ad":"서울시 강동구 성내3동 438-27 1층"},{"c":"C001238","n":"하이북스","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"이은종","te":"02-333-7676","fx":"02-2179-8254","ad":"서울시 마포구 성미산로5길 88-3, 제1층 101호(성산동, 베아트리스 2차)"},{"c":"C001230","n":"㈜투판즈 강남지점","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"정택수","te":"02-3478-0505","fx":"02-3478-0506","ad":"서울시 서초구 반포대로 105 다안빌딩 B1, B2"},{"c":"C001236","n":"노원키다리","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"정유현","te":"02-3391-0515","fx":"02-3391-0571","ad":"서울시 노원구 동일로 1677 지하1층"},{"c":"C001228","n":"양천잉글리쉬 라이프","t":"ELT","rg":"서울","a":"서울","g":"","rep":"조범열","cl":"","ce":"박미례","te":"02-2601-0535","fx":"02-2603-0509","ad":"서울시 양천구 목동로 23길 34(신정동, 883) 심미에쎔빌 상가1층"},{"c":"C001266","n":"강북E+","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"권영우","te":"02-938-5131","fx":"02-938-2700","ad":"서울시 노원구 월계동 321-2번지 희성프라자 409호"},{"c":"C001283","n":"YBM시사프라자","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"이동현,장호진","te":"031-963-1973","fx":"031-963-1973","ad":"경기도 고양시 덕양구 동헌로 125-5 , 2층 ELT PLAZA (물류 주소)\n(재계약 주소)\n서울시 종로구 종로 98 별관 2층\n황혜선 차장님\n02-2000-0278"},{"c":"C001313","n":"강서 아이이엘티","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"박하원","te":"070-8751-0052","fx":"02-6499-0512","ad":"서울시 강서구 방화2동 851 방화11단지 상가 105호"},{"c":"C001590","n":"지혜의 샘(ELT)","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"김상영","te":"031-968-9874","fx":"031-964-9874","ad":"경기도 고양시 일산동구 사리현로 24-21"},{"c":"C001225","n":"아이콤","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"남양식","te":"02-900-8522","fx":"02-900-8433","ad":"서울시 강북구 인수봉로 68길 25"},{"c":"C010145","n":"북체인져(ELT)","t":"ELT","rg":"서울","a":"서울","g":"","rep":"조범열","cl":"","ce":"김태연","te":"02-2602-5131","fx":"","ad":"서울시 양천구 목동로 25길 28 2층\n(사무실: 서울시 금천구 서부샛길 714 B824)"},{"c":"C010144","n":"파주 All Books","t":"ELT","rg":"서울","a":"서울","g":"","rep":"송정현","cl":"","ce":"박종필","te":"1833-5605","fx":"031-696-5073","ad":"경기도 파주시 문발로 250"},{"c":"C001318","n":"고앤고 에듀_A","t":"ELT","rg":"서울","a":"서울","g":"","rep":"이경구","cl":"","ce":"이강석","te":"02-2219-5060","fx":"02-2219-5061","ad":"경기도 고양시 덕양구 통일로 140 A동 434호 (삼송테크노밸리)"},{"c":"C004313","n":"상문도서","t":"중고등","rg":"경기","a":"인천","g":"1군","rep":"조범열","cl":"16시","ce":"김기엽","te":"032-764-4523","fx":"032-772-4523","ad":"인천시 남구 도화3동 969 동인천테크노텔2층"},{"c":"C005096","n":"가람교육","t":"중고등","rg":"경기","a":"고양/일산","g":"1군","rep":"조범열","cl":"11시","ce":"오후곤","te":"031-915-9091","fx":"031-916-9091","ad":"경기도 고양시 일산서구 송포로391번길 77, 가동 1층(가좌동)"},{"c":"C004343","n":"네모의꿈","t":"중고등","rg":"경기","a":"파주","g":"2군","rep":"조범열","cl":"11시","ce":"홍기봉","te":"031-919-7887","fx":"031-919-5225","ad":"경기도 고양시 일산서구 송포로391번길 63(가좌동)"},{"c":"C004323","n":"하나서적","t":"중고등","rg":"경기","a":"부천","g":"1군","rep":"조범열","cl":"16시","ce":"정상구","te":"032-351-0601","fx":"032-351-0605","ad":"부천 소사 소사본동 400-3 동우plaza 지층"},{"c":"C004314","n":"일지서적","t":"중고등","rg":"경기","a":"광명/시흥","g":"2군","rep":"이우현","cl":"16시","ce":"구무환","te":"02-2616-5294~5","fx":"02-2614-0433","ad":"경기 광명시 광명동 569-1"},{"c":"C001109","n":"이룸교육","t":"중고등","rg":"경기","a":"안양","g":"1군","rep":"이경구","cl":"16시","ce":"김학종","te":"031-427-6661","fx":"031-427-6662","ad":"경기 군포시 산본로 86번안길 20, 2층 일부 (당정동)"},{"c":"C004315","n":"안산한솔문고","t":"중고등","rg":"경기","a":"안산","g":"2군","rep":"이경구","cl":"16시","ce":"김학환","te":"031-407-4611","fx":"031-408-9677","ad":"경기도 안산시 상록구 성안1길 4"},{"c":"C004305","n":"라온도서","t":"중고등","rg":"경기","a":"성남","g":"1군","rep":"이경구","cl":"16시","ce":"함석명","te":"031-726-3800","fx":"031-726-6800","ad":"경기도 광주시 오포읍 능평리 467-3번지"},{"c":"C004338","n":"학습사","t":"중고등","rg":"경기","a":"수원","g":"1군","rep":"이경구","cl":"16시","ce":"정은성","te":"031-255-1573~4","fx":"031-242-4685","ad":"경기도 수원시 팔달구 지동 472-2"},{"c":"C004330","n":"서한도서","t":"중고등","rg":"경기","a":"오산/수원병점","g":"2군","rep":"이경구","cl":"16시","ce":"한종광","te":"031-373-6402","fx":"031-376-6422","ad":"경기도 오산시 내삼미동 412-1"},{"c":"C004340","n":"한강도서","t":"중고등","rg":"경기","a":"구리","g":"2군","rep":"이우현","cl":"16시","ce":"양무승","te":"031-553-5520","fx":"031-553-5521","ad":"경기도 남양주시 진건읍 진건우회로 120번길 52"},{"c":"C004230","n":"한다북스","t":"중고등","rg":"경기","a":"의정부","g":"2군","rep":"이우현","cl":"16시","ce":"김귀복","te":"031-544-4923","fx":"031-544-4926","ad":"경기도 포천시 소홀읍 이동교리 519-34"},{"c":"C004344","n":"선진교육","t":"중고등","rg":"경기","a":"김포","g":"2군","rep":"이우현","cl":"16시","ce":"임경섭","te":"031-981-1887","fx":"031-989-9884","ad":"경기도 김포시 양촌읍 김포한강4로 278번길 170"},{"c":"C004342","n":"도서총판 정남","t":"중고등","rg":"경기","a":"평택","g":"2군","rep":"이경구","cl":"16시","ce":"김정남","te":"031-655-7040","fx":"031-655-7041","ad":"경기도 평택시 유천1길 38-32(유천동)"},{"c":"C004303","n":"자유문고","t":"중고등","rg":"경기","a":"하남/광주","g":"2군","rep":"이우현","cl":"16시","ce":"차동률","te":"031-793-5900","fx":"031-793-6355","ad":"경기도 하남시 덕풍동 419-17"},{"c":"C004531","n":"대명서적","t":"중고등","rg":"경기","a":"여주/이천/용인","g":"2군","rep":"이경구","cl":"16시","ce":"김좌호","te":"031-713-7588","fx":"031-713-7589","ad":"경기도 광주시 신현동 618-2"},{"c":"C001322","n":"김포 잉글리쉬로드","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이우현","cl":"","ce":"이명종","te":"031-998-0515","fx":"","ad":"경기도 김포시 김포대로 761번길 28 1층 (사우동)"},{"c":"C001206","n":"분당키다리샵","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"김진태","te":"031-704-0540","fx":"031-704-0583","ad":"경기도 성남시 분당구 서현동 250-4 금호리빙스텔 3층"},{"c":"C004714","n":"정글북영어서점(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"김선영","te":"031-262-6088","fx":"031-276-6858","ad":"경기도 용인시 기흥구 아현로 93, 제이티타워 401호(보정동)"},{"c":"C001243","n":"랭귀지 베이스_A","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"서승일","te":"02-3217-0585","fx":"02-3217-0586","ad":"경기도 고양시 덕양구 내곡길 44-1, 1층(내곡동 25-6)"},{"c":"C001233","n":"화정 E-More_A","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"임주호","te":"031-969-0590","fx":"031-969-0575","ad":"경기도 고양시 덕양구 화정동 966-3 우리프라자 204호"},{"c":"C001234","n":"일산 E-라인_A","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"임주현","te":"031-912-0940","fx":"031-912-0941","ad":"경기도 고양시 일산서구 주엽동 19-3 화인빌딩 3층"},{"c":"C010146","n":"도서총판 정남(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"김정남","te":"031-656-3880","fx":"031-652-6902","ad":"경기도 평택시 유천1길 38-32(유천동)"},{"c":"C001207","n":"리틀존영통문고 주식회사","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"김연태","te":"031-206-0594\n031-205-0517","fx":"031-206-8925","ad":"경기도 수원시 영통구 영통동 998-5 센타프라자 1층"},{"c":"C001268","n":"수지 북랜드","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"윤원영","te":"031-276-0549","fx":"031-263-0579","ad":"경기도 용인시 수지구 풍덕천동 1082-11 삼공타워 2층"},{"c":"C160262","n":"랭귀지하우스 주식회사(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"김윤정","te":"031-924-8400","fx":"031-921-8830","ad":"경기도 고양시 일산동구 주엽2동 18-2 서현프라자 B1"},{"c":"C132091","n":"라온도서(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"함석명","te":"031-726-3800","fx":"031-726-6800","ad":"경기도 광주시 오포읍 능평리 467-3번지"},{"c":"C132092","n":"시앤북","t":"ELT","rg":"경기","a":"경기","g":"","rep":"조범열","cl":"","ce":"이양희","te":"031-976-8500","fx":"031-976-7744","ad":"경기도 고양시 일산동구 문봉동 220-18"},{"c":"C001249","n":"평촌키다리","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"조삼수","te":"031-389-0509","fx":"031-344-0593","ad":"경기도 안양시 동안구 비산동 1108  509호"},{"c":"C001250","n":"의정부 E+","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이우현","cl":"","ce":"민기웅","te":"031-853-0544","fx":"031-853-0532","ad":"경기도 의정부시 민락동 902-4 보광프라자 4층 405호"},{"c":"C001305","n":"경인부천 E+","t":"ELT","rg":"경기","a":"경기","g":"","rep":"조범열","cl":"","ce":"김석중","te":"032-321-2413","fx":"032-321-2415","ad":"경기도 부천시 원미구 상동 538-1 효성프라자 2층 208호"},{"c":"C001237","n":"구리 E+","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이우현","cl":"","ce":"이혜정","te":"031-565-0579","fx":"0505-041-4579","ad":"경기도 구리시 동구릉로 79번지 지하 1층"},{"c":"C001286","n":"오산 서한도서","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"한종광","te":"031-373-6402","fx":"031-376-6422","ad":"오산시 내삼미동 412-1"},{"c":"C001208","n":"인천외국어사","t":"ELT","rg":"경기","a":"경기","g":"","rep":"조범열","cl":"","ce":"심형식","te":"032-439-0507","fx":"032-237-0509","ad":"인천 남동구 구월동 1124 흥국생명 B/D (B1)"},{"c":"C010134","n":"영어몰닷컴","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"이순재","te":"031-613-4187","fx":"031-613-4127","ad":"경기도 화성시 반송동217-5 금탑프라자 401호"},{"c":"C001346","n":"일지서적(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이우현","cl":"","ce":"구무환","te":"02-2616-5294~5","fx":"02-2614-0433","ad":"경기도 광명시 원광명안로 19-1"},{"c":"C001347","n":"교육정보","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"이만로","te":"031-449-0021","fx":"031-449-0029","ad":"경기도 안양시 동안 비산동 466-4 삼익상가 101, 102호"},{"c":"C001348","n":"수원키다리영어샵","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"이관호","te":"031-206-0597","fx":"031-206-0592","ad":"경기도 용인시 기흥구 서천로 201번길 11, T동 L124호, L125호\n(농서동, 기흥테라타워)"},{"c":"C010140","n":"네모의꿈","t":"ELT","rg":"경기","a":"경기","g":"","rep":"조범열","cl":"","ce":"홍기봉","te":"031-919-7887","fx":"031-919-5225","ad":"경기도 고양시 일산서구 송포로391번길 63(가좌동)"},{"c":"C010135","n":"러닝큐브플러스","t":"ELT","rg":"경기","a":"경기","g":"","rep":"송정현","cl":"","ce":"최혜정","te":"02-408-0579","fx":"02-3401-0579","ad":"경기도 광주시 오포읍 문형리 219-1"},{"c":"C001352","n":"러닝북스(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"조범열","cl":"","ce":"방규민","te":"070-4193-9278","fx":"032-567-9275","ad":"인천 서구 이음1로 383, 510호,511호(원당동, 세중시그니쳐)"},{"c":"C001357","n":"한솔문고(ELT)","t":"ELT","rg":"경기","a":"경기","g":"","rep":"이경구","cl":"","ce":"김학환","te":"031-407-4611","fx":"031-408-9677","ad":"경기도 안산시 상록구 성안1길 4, 2층(사동)"},{"c":"C004113","n":"천재서적","t":"중고등","rg":"강원","a":"춘천","g":"3군","rep":"조범열","cl":"16시","ce":"송상규","te":"033-255-7479","fx":"033-254-4912","ad":"강원 춘천시 온의동 531-1"},{"c":"C004114","n":"미래교육","t":"중고등","rg":"강원","a":"원주","g":"2군","rep":"조범열","cl":"16시","ce":"정명석","te":"033-732-5266","fx":"033-732-6760","ad":"강원도 원주시 소초면 황골로 350"},{"c":"C004115","n":"좋은교육","t":"중고등","rg":"강원","a":"강릉/동해","g":"3군","rep":"조범열","cl":"14시","ce":"심명훈","te":"033-652-8900","fx":"033-652-8902","ad":"강원도 강릉시 경강로 2170(옥천동)"},{"c":"C004104","n":"동아서점","t":"중고등","rg":"강원","a":"속초/고성외","g":"4군","rep":"조범열","cl":"14시","ce":"김일수","te":"033-632-1555","fx":"033-632-1556","ad":"강원도 속초시 수복로 108(교동)"},{"c":"C001217","n":"원주 E +","t":"ELT","rg":"강원","a":"강원","g":"","rep":"조범열","cl":"","ce":"안미영","te":"033-764-6626","fx":"033-764-6649","ad":"강원도 원주시 단계동 100-14 1층"},{"c":"C004235","n":"하늘엘엔디","t":"중고등","rg":"충청","a":"대전","g":"1군","rep":"송정현","cl":"16시","ce":"이제민","te":"042-253-9756","fx":"042-254-9576","ad":"대전광역시 중구 중앙로 79번길 91, 2층 (선화동)"},{"c":"C004228","n":"능률도서","t":"중고등","rg":"충청","a":"천안","g":"2군","rep":"송정현","cl":"16시","ce":"김기봉","te":"041-562-2009","fx":"041-563-2009","ad":"충남 천안시 서북구 시청로 80 (서북구 불당동 246-5번지)"},{"c":"C005088","n":"하늘비앤디","t":"중고등","rg":"충청","a":"세종시","g":"3군","rep":"송정현","cl":"16시","ce":"이제민","te":"044-864-3887","fx":"044-867-3884","ad":"세종시 금남면 안금로 351-32"},{"c":"C004218","n":"서울서점","t":"중고등","rg":"충청","a":"논산","g":"3군","rep":"송정현","cl":"16시","ce":"배명섭","te":"041-736-3565","fx":"041-741-3561","ad":"충남 논산시 연무읍 동산리 894-109"},{"c":"C004208","n":"한내책방","t":"중고등","rg":"충청","a":"대천","g":"4군","rep":"송정현","cl":"14시","ce":"조규영","te":"041-934-2626","fx":"041-936-7922","ad":"충남 대천시 대천동 197-8"},{"c":"C004213","n":"삼지사","t":"중고등","rg":"충청","a":"당진","g":"4군","rep":"송정현","cl":"14시","ce":"안명수","te":"041-355-2118","fx":"041-354-1477","ad":"충남 당진군 당진읍 읍내리 225-3"},{"c":"C004215","n":"중앙서점","t":"중고등","rg":"충청","a":"서산","g":"3군","rep":"송정현","cl":"14시","ce":"조연식","te":"041-664-9757","fx":"041-664-9758","ad":"충남 서산시 한마음8로 54(석림동)"},{"c":"C004217","n":"봉황서점","t":"중고등","rg":"충청","a":"공주/청양","g":"4군","rep":"송정현","cl":"16시","ce":"신주현","te":"041-856-3375","fx":"041-856-6212","ad":"충남 공주시 반죽동 247-2"},{"c":"C005093","n":"내포중앙서점","t":"중고등","rg":"충청","a":"홍성/예산","g":"4군","rep":"송정현","cl":"14시","ce":"장유혁","te":"041-634-6900","fx":"041-634-3400","ad":"충남 홍성군 홍북면 청사로48번길 16, 중앙빌딩 2층"},{"c":"C004234","n":"청주서적","t":"중고등","rg":"충청","a":"청주","g":"1군","rep":"송정현","cl":"16시","ce":"강정석","te":"043-267-8910","fx":"043-267-8911","ad":"충청북도 청주시 청원구 토성로 92"},{"c":"C004211","n":"한샘서점","t":"중고등","rg":"충청","a":"충주","g":"3군","rep":"송정현","cl":"16시","ce":"고시림","te":"043-848-3771","fx":"043-848-3770","ad":"충북 충주시 지현동 399번지(지현동사무소옆)"},{"c":"C004223","n":"형제서점","t":"중고등","rg":"충청","a":"온양","g":"3군","rep":"송정현","cl":"14시","ce":"김재명","te":"041-545-9944","fx":"041-544-9944","ad":"충남 아산시 온천동 218-9"},{"c":"C004232","n":"중앙서점","t":"중고등","rg":"충청","a":"제천/단양","g":"4군","rep":"송정현","cl":"14시","ce":"정인근","te":"043-645-7787","fx":"043-642-7787","ad":"충북 제천시 장락동 731"},{"c":"C001310","n":"대전키다리","t":"ELT","rg":"충청","a":"충청","g":"","rep":"송정현","cl":"","ce":"김우현","te":"042-488-0570","fx":"042-487-0579","ad":"대전광역시 중구 선화로97번길76(선화동)"},{"c":"C001211","n":"대전 E+","t":"ELT","rg":"충청","a":"충청","g":"","rep":"송정현","cl":"","ce":"김호식","te":"042-472-6722","fx":"042-472-6723","ad":"대전 서구 둔산 2동 1014"},{"c":"C005090","n":"청주㈜북스탑","t":"ELT","rg":"충청","a":"충청","g":"","rep":"송정현","cl":"","ce":"오종명","te":"043-236-5131","fx":"043-236-5133","ad":"충북 청주시 흥덕구 복대동 288-124 엘케이 트리플렉스 B동 401호"},{"c":"C004710","n":"북스탑(세종)","t":"ELT","rg":"충청","a":"충청","g":"","rep":"송정현","cl":"","ce":"오주영","te":"044-864-5131","fx":"044-867-5133","ad":"세종특별자치시 다정중앙로 39, 1동 301호"},{"c":"C001350","n":"천안능률도서(ELT)","t":"ELT","rg":"충청","a":"충청","g":"","rep":"송정현","cl":"","ce":"김기봉","te":"041-562-2009","fx":"041-563-2009","ad":"충남 천안시 서북구 시청로 80 (서북구 불당동 246-5번지)"},{"c":"C004438","n":"동아사","t":"중고등","rg":"전라","a":"광주","g":"1군","rep":"이우현","cl":"16시","ce":"김성웅","te":"062-224-4929","fx":"062-225-3824","ad":"광주광역시 동구 동명동 154-74"},{"c":"C004432","n":"군산서점","t":"중고등","rg":"전라","a":"군산","g":"3군","rep":"이우현","cl":"16시","ce":"김현우/정수정","te":"063-464-7330","fx":"063-464-7349","ad":"전라북도 군산시 조촌동 864-9"},{"c":"C004442","n":"좋은교육","t":"중고등","rg":"전라","a":"익산","g":"3군","rep":"이우현","cl":"16시","ce":"임영은","te":"063-833-3011","fx":"063-851-3012","ad":"전라북도 익산시 인북로6길 10(인화동1가)"},{"c":"C004445","n":"교육서적","t":"중고등","rg":"전라","a":"전주","g":"1군","rep":"이우현","cl":"16시","ce":"이영재","te":"063-288-5256","fx":"063-285-5256","ad":"전북특별자치도 전주시 덕진구 야전2길 34-8(팔복동4가)"},{"c":"C004434","n":"신성지서림","t":"중고등","rg":"전라","a":"남원","g":"4군","rep":"이우현","cl":"14시","ce":"전광봉","te":"063-632-3834","fx":"063-632-5258","ad":"전북 남원시 향교동 140-16"},{"c":"C004424","n":"제일서점","t":"중고등","rg":"전라","a":"정읍/부안","g":"4군","rep":"이우현","cl":"16시","ce":"정현용","te":"063-531-7121","fx":"063-532-4763","ad":"전라북도 정읍시 중앙로 132-1, 3층 (수성동)"},{"c":"C004436","n":"중앙서점","t":"중고등","rg":"전라","a":"순천","g":"2군","rep":"이우현","cl":"16시","ce":"박병화","te":"061-741-4351","fx":"061-741-4352","ad":"전라남도 순천시 서면 임촌동1길 30"},{"c":"C004428","n":"천일서적","t":"중고등","rg":"전라","a":"여수","g":"2군","rep":"이우현","cl":"16시","ce":"박성은","te":"061-664-1001","fx":"061-654-0120","ad":"전남 여수시 덕충안길 53-6(덕충동)"},{"c":"C004433","n":"푸른도서","t":"중고등","rg":"전라","a":"목포","g":"2군","rep":"이우현","cl":"16시","ce":"김기표","te":"061-287-4300","fx":"061-275-1111","ad":"전남 목포시 상동 825-5"},{"c":"C004427","n":"문화서점","t":"중고등","rg":"전라","a":"고흥","g":"4군","rep":"이우현","cl":"14시","ce":"김영욱","te":"061-835-5292","fx":"061-835-5500","ad":"전남 고흥군 고흥읍 남계리 582-3"},{"c":"C004431","n":"마로서적","t":"중고등","rg":"전라","a":"광양","g":"3군","rep":"이우현","cl":"14시","ce":"백상훈","te":"061-762-7936","fx":"061-763-5464","ad":"전남 광양시 광양읍 구산리 781-5"},{"c":"C004423","n":"일광서점","t":"중고등","rg":"전라","a":"나주","g":"4군","rep":"이우현","cl":"16시","ce":"곽수식","te":"061-332-8940","fx":"061-332-8929","ad":"전남 나주시 중앙동 22-1"},{"c":"C001260","n":"광주 율곡교육","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"이화종","te":"062-381-7968","fx":"062-384-7968","ad":"광주 서구 유촌동 844-5"},{"c":"C001244","n":"군산 탑","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"김규","te":"063-463-3910","fx":"063-463-3914","ad":"전북 군산시 성수송1길 33(나운동)"},{"c":"C001245","n":"익산 탑","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"강경숙","te":"063-835-5533","fx":"063-835-5532","ad":"전북 익산시 영등동 830-7"},{"c":"C001248","n":"광주 키다리","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"오성일","te":"062-384-0509","fx":"062-384-0510","ad":"광주 서구 상무민주로 5번길(쌍촌동)삼성이노베이션빌 3층"},{"c":"C001219","n":"전주 키다리","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"김태규","te":"063-273-0594","fx":"063-273-0593","ad":"전북 전주시 완산구 중화산동 2가 760-4"},{"c":"C001296","n":"순천 키다리","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"주세현","te":"061-724-0506","fx":"061-724-5900","ad":"전남 순천시 해룡면 삼동길 9"},{"c":"C001353","n":"좋은교육","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"엄영은","te":"063-833-3011","fx":"063-851-3012","ad":"전라북도 익산시 인북로 6길 10(인화동1가)"},{"c":"C001344","n":"푸른도서(ELT)","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"김기표","te":"061-287-4300","fx":"061-275-1111","ad":"전남 목포시 상동 825-5"},{"c":"C001349","n":"광주글로벌교육","t":"ELT","rg":"전라","a":"전라","g":"","rep":"이우현","cl":"","ce":"오항록","te":"062-381-0515","fx":"062-382-0552","ad":"광주 북구 동운로 175(운암동)"},{"c":"C004506","n":"한국도서","t":"중고등","rg":"경상","a":"부산/양산","g":"1군","rep":"송정현","cl":"16시","ce":"최상탁","te":"051-323-8865","fx":"051-323-8864","ad":"부산시 사상구 학장동 272-13"},{"c":"C004601","n":"현대서적","t":"중고등","rg":"경상","a":"대구","g":"1군","rep":"조범열","cl":"16시","ce":"장태준","te":"053-254-4575","fx":"053-256-1256","ad":"대구 동구 둔산로 36 (신평동 473-2) 대구서적도매유통단지 1호"},{"c":"C004533","n":"경산서적","t":"중고등","rg":"경상","a":"경산","g":"3군","rep":"조범열","cl":"16시","ce":"박영애","te":"053-811-8222","fx":"053-813-3489","ad":"경상북도 경산시 경산로 160"},{"c":"C004530","n":"(주)독도서적","t":"중고등","rg":"경상","a":"울산","g":"1군","rep":"송정현","cl":"16시","ce":"이호걸/이영복","te":"052-276-4800","fx":"052-269-6935","ad":"울산광역시 남구 선암동 564-1"},{"c":"C004625","n":"세종서점","t":"중고등","rg":"경상","a":"구미","g":"2군","rep":"조범열","cl":"16시","ce":"장종현","te":"054-453-0256","fx":"054-454-0256","ad":"경북 구미시 고아읍 문성9길 22-9"},{"c":"C004604","n":"꽃동산서점","t":"중고등","rg":"경상","a":"김천","g":"4군","rep":"조범열","cl":"16시","ce":"김성우","te":"054-434-5897","fx":"054-432-9327","ad":"경북 김천시 부곡동 565-10"},{"c":"C004608","n":"종로교재사","t":"중고등","rg":"경상","a":"안동","g":"3군","rep":"조범열","cl":"16시","ce":"안재모","te":"054-856-4900","fx":"054-856-7755","ad":"경북 안동시 옥동 1110-4번지 솔밭길 232번지"},{"c":"C004607","n":"대한서점","t":"중고등","rg":"경상","a":"영주","g":"4군","rep":"조범열","cl":"16시","ce":"정영철","te":"054-632-8590","fx":"054-631-5414","ad":"경북 영주시 영주로 232(하망동)"},{"c":"C004611","n":"경북서림","t":"중고등","rg":"경상","a":"포항","g":"2군","rep":"조범열","cl":"16시","ce":"김천섭","te":"054-262-5700","fx":"054-262-5703","ad":"경북 포항시 북구 흥해읍 대련리 144-2"},{"c":"C004526","n":"명문서적","t":"중고등","rg":"경상","a":"경주","g":"3군","rep":"조범열","cl":"16시","ce":"기준도","te":"054-771-2399","fx":"054-771-2311","ad":"경북 경주시 산업로 3621(동방동 711-1)"},{"c":"C005087","n":"왜관세종서적","t":"중고등","rg":"경상","a":"칠곡","g":"4군","rep":"조범열","cl":"16시","ce":"박용수","te":"054-971-0256","fx":"054-972-0256","ad":"경상북도 칠곡군 왜관읍 관문로 33"},{"c":"C004532","n":"영천서적","t":"중고등","rg":"경상","a":"영천","g":"4군","rep":"조범열","cl":"14시","ce":"김진철","te":"054-337-1189","fx":"054-332-4146","ad":"경상북도 영천시 상록3길 5, 1층(야사동)"},{"c":"C004612","n":"한양도서","t":"중고등","rg":"경상","a":"상주","g":"4군","rep":"조범열","cl":"16시","ce":"안병철","te":"054-536-6566","fx":"054-536-6560","ad":"경북 상주시 남성동 115-3"},{"c":"C004511","n":"남도서적","t":"중고등","rg":"경상","a":"마산.창원/진해","g":"2군","rep":"송정현","cl":"16시","ce":"권창현","te":"055-252-5288","fx":"055-252-5278","ad":"경남 마산시 회원구 석전동 229-4"},{"c":"C004528","n":"이룸도서","t":"중고등","rg":"경상","a":"진주/사천","g":"2군","rep":"송정현","cl":"16시","ce":"임동욱","te":"055-743-9595","fx":"055-743-9596","ad":"경남 진주시 나블로 100번길3(유곡동 472-1)"},{"c":"C004630","n":"한사랑서적","t":"중고등","rg":"경상","a":"김해/밀양","g":"2군","rep":"송정현","cl":"16시","ce":"송시호","te":"055-322-7401","fx":"055-325-8860","ad":"경상남도 김해시 생림면 인제로  657"},{"c":"C004508","n":"덕유문고","t":"중고등","rg":"경상","a":"거창","g":"4군","rep":"송정현","cl":"14시","ce":"이성순","te":"055-944-1007","fx":"055-942-1007","ad":"경남 거창군 거창읍 상림리 822"},{"c":"C004527","n":"강남서점","t":"중고등","rg":"경상","a":"통영","g":"3군","rep":"송정현","cl":"16시","ce":"홍종건","te":"055-645-3322","fx":"055-648-2222","ad":"경남 통영시 북신시장1길63-33(북신동)"},{"c":"C004724","n":"(주)동명서점","t":"중고등","rg":"경상","a":"문경","g":"4군","rep":"조범열","cl":"16시","ce":"신동한","te":"054-555-3547","fx":"054-554-0882","ad":"경북 문경시 상신로 19(점촌동)"},{"c":"C004516","n":"대한서점","t":"중고등","rg":"경상","a":"남해","g":"4군","rep":"송정현","cl":"14시","ce":"이행균","te":"055-864-2595","fx":"055-864-2596","ad":"경남 남해군 남해읍 북변리 156-2"},{"c":"C001307","n":"김해 All Books","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"박종필","te":"055-322-2277","fx":"0303-3440-2272","ad":"경남 김해시 내동 1119-2 6층"},{"c":"C001302","n":"창원 All Books","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"박종필","te":"055-266-3391","fx":"0303-3442-0505","ad":"경남 창원시 의창구 신월동 9-2번지(상남로 236)"},{"c":"C002003","n":"부산 All Books","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"장종필","te":"051-744-5105","fx":"0303-3442-0500","ad":"부산 수영구 남천동 27-6 한진빌딩 4층"},{"c":"C010141","n":"연합도서(ELT)","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"김동현","te":"051-322-9366","fx":"051-322-9367","ad":"부산광역시 사상구 학감대로 170-15 (학장동)"},{"c":"C005094","n":"우리 교육","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"박경수","te":"054-455-1030","fx":"054-456-1030","ad":"경북 구미시 형곡동로 17 , 1층(형곡동)"},{"c":"C005089","n":"대구 E+","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"이창균","te":"053-215-6000","fx":"053-215-6700","ad":"대구 중구 명륜로 84, 1층(남산동)"},{"c":"C001274","n":"대구키다리","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"손순자","te":"053-641-1662","fx":"053-641-1663","ad":"대구 달서구 상인동 1511"},{"c":"C001209","n":"울산키다리","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"정태영","te":"052-265-7193","fx":"052-274-0517","ad":"울산 남구 신정동 729-12 2층"},{"c":"C001329","n":"현대(교보용황)","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"안재본","te":"054-741-4885","fx":"054-746-4885","ad":"경북 경주시 용황구획4길 47, 1층 101호(용강동)"},{"c":"C001222","n":"포항영남교육","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"주승환","te":"054-274-2409","fx":"054-274-8121","ad":"경북 포항시 북구 양학천로 35 2층"},{"c":"C001351","n":"진주이룸도서(ELT)","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"임동욱","te":"055-743-9595","fx":"055-743-9596","ad":"경상남도 진주시 나불로100번길 3"},{"c":"C001583","n":"(주)투판즈 부산지점","t":"ELT","rg":"경상","a":"경상","g":"","rep":"송정현","cl":"","ce":"배상한","te":"051-645-0515","fx":"051-645-1800","ad":"부산 부산진구 범일로 181 2층"},{"c":"C004624","n":"영주교육","t":"중고등","rg":"제주","a":"제주/서귀포","g":"2군","rep":"송정현","cl":"14시","ce":"박윤화","te":"064-724-3336","fx":"064-726-3342","ad":"제주시 영평길 209, 제1동"},{"c":"C004523","n":"제주 E+(북타운)","t":"ELT","rg":"제주","a":"제주","g":"","rep":"송정현","cl":"","ce":"강윤돈","te":"064-712-1234","fx":"064-744-0505","ad":"제주도 제주시 노연로 131(연동)"},{"c":"C001331","n":"제주 이엘티","t":"ELT","rg":"제주","a":"제주","g":"","rep":"송정현","cl":"","ce":"정재철","te":"064-900-0333","fx":"0303-3440-2105","ad":"제주도 서귀포시 표선면 번영로 3445번길 29"},{"c":"C001332","n":"제주 남문도서","t":"ELT","rg":"제주","a":"제주","g":"","rep":"송정현","cl":"","ce":"김영규","te":"064-753-1800","fx":"064-721-2333","ad":"제주도 제주시 중앙로 364"}];
+if(TARGET!=="all"){ const keep=TARGET==="mid"?"중고등":"ELT"; BRANCHES.splice(0,BRANCHES.length,...BRANCHES.filter(b=>b.t===keep)); }
+const TEST_BRANCH = {c:"C009999",n:"테스트 지사(관리자 확인용)",t:"중고등",rg:"-",a:"-",g:"-",rep:"-",cl:"16시",ce:"홍길동",te:"02-000-0000",fx:"02-000-0001",ad:"서울시 테스트구 테스트로 1"};
+
+const FIELDS = [
+  {k:"close",  o:"cl", label:"마감시간",   ph:"예: 16시 (선택)",       req:()=>false},
+  {k:"ceo",    o:"ce", label:"대표자",     ph:"예: 홍길동",            req:()=>true},
+  {k:"tel",    o:"te", label:"사무실번호", ph:"예: 02-123-4567",       req:()=>true},
+  {k:"fax",    o:"fx", label:"팩스",       ph:"예: 02-123-4568",       req:()=>false},
+  {k:"mobile", o:null, label:"대표 휴대폰", ph:"예: 010-1234-5678",    req:()=>true},
+  {k:"addr",   o:"ad", label:"주 소",      ph:"도로명 주소",           req:()=>true, wide:true, area:true}
+];
+
+/* ============ 저장소 ============ */
+async function storeGet(code){
+  const r = await fetch(API_URL + "?action=get&code=" + encodeURIComponent(KEY_PREFIX + code));
+  const j = await r.json();
+  return j && j.code ? j : null;
+}
+async function storeSave(sub){
+  const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({...sub, code: KEY_PREFIX + sub.code})});
+  const j = await r.json();
+  if(!j || !j.ok) throw new Error("save failed");
+}
+async function storeAll(){
+  const map = {};
+  const r = await fetch(API_URL + "?action=all");
+  const arr = await r.json();
+  (arr||[]).forEach(s=>{
+    if(s && s.code && String(s.code).startsWith(KEY_PREFIX)) map[String(s.code).slice(KEY_PREFIX.length)] = s;
+  });
+  return map;
+}
+
+/* ============ 공통 ============ */
+let me=null, saved=null, allCache={};
+const norm = v => String(v==null?"":v).replace(/\s+/g," ").trim();
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmtTime(iso){
+  if(!iso) return "";
+  const d=new Date(iso), p=x=>String(x).padStart(2,"0");
+  return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function toast(m){
+  const t=document.getElementById("toast");
+  t.textContent=m; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),3000);
+}
+function show(v){
+  ["gate","branch","admin"].forEach(x=>document.getElementById("view-"+x).classList.toggle("active",x===v));
+  window.scrollTo(0,0);
+}
+function logout(){
+  me=null; saved=null;
+  document.getElementById("loginCode").value="";
+  document.getElementById("adminPw").value="";
+  hideGateErr(); show("gate");
+}
+/* 제출값 기준 변경 항목 (휴대폰은 기존 값이 없으므로 제외) */
+function changedKeys(b, q){
+  if(!q) return [];
+  return FIELDS.filter(f=>f.o && q[f.k]!==undefined && norm(q[f.k])!==norm(b[f.o])).map(f=>f.k);
+}
+
+/* ============ 게이트 ============ */
+function gateTab(t){
+  document.getElementById("gt-branch").classList.toggle("on",t==="branch");
+  document.getElementById("gt-admin").classList.toggle("on",t==="admin");
+  document.getElementById("gate-branch").style.display=t==="branch"?"":"none";
+  document.getElementById("gate-admin").style.display=t==="admin"?"":"none";
+  hideGateErr();
+}
+function gateErr(m){ const e=document.getElementById("gateErr"); e.innerHTML=m; e.classList.add("show"); }
+function hideGateErr(){ document.getElementById("gateErr").classList.remove("show"); }
+
+async function loginBranch(){
+  hideGateErr();
+  const raw=document.getElementById("loginCode").value.trim().toUpperCase();
+  if(!raw){ gateErr("거래처코드를 입력해 주세요."); return; }
+  const b = raw===TEST_BRANCH.c ? TEST_BRANCH : BRANCHES.find(x=>x.c===raw);
+  if(!b){ gateErr("등록되지 않은 거래처코드입니다. 코드를 다시 확인해 주세요."); return; }
+  if(b!==TEST_BRANCH && TARGET!=="all" && b.t!==(TARGET==="mid"?"중고등":"ELT")){
+    gateErr(`이 조사는 <b>${TGT_LABEL[TARGET]}</b>입니다. ${b.t} 지사 코드는 참여 대상이 아닙니다.`); return;
+  }
+  me=b;
+  document.getElementById("meName").textContent=b.n;
+  document.getElementById("meCode").textContent=b.c;
+  const ty=document.getElementById("meType");
+  ty.textContent=b.t; ty.classList.toggle("elt", b.t==="ELT");
+  show("branch");
+  await loadBranch();
+}
+function loginAdmin(){
+  hideGateErr();
+  if(document.getElementById("adminPw").value!==ADMIN_PW){ gateErr("비밀번호가 올바르지 않습니다."); return; }
+  document.getElementById("adminPw").value="";
+  show("admin"); loadAdmin();
+}
+document.getElementById("loginCode").addEventListener("keydown",e=>{ if(e.key==="Enter") loginBranch(); });
+document.getElementById("adminPw").addEventListener("keydown",e=>{ if(e.key==="Enter") loginAdmin(); });
+
+/* ============ 지사 입력 ============ */
+async function loadBranch(){
+  document.getElementById("branchStatus").innerHTML='<span class="when">불러오는 중…</span>';
+  saved=null;
+  try{ saved=await storeGet(me.c); }catch(e){}
+  const q = saved && saved.qty ? saved.qty : null;
+  renderStatus();
+  const info=[["구분",me.t],["지역",me.rg],["소재지",me.a]];
+  if(me.t==="중고등") info.push(["군별",me.g]);
+  info.push(["거래처코드",me.c],["지사명",me.n],["본사 담당자",me.rep]);
+  document.getElementById("infoGrid").innerHTML = info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v||"-")}</b></div>`).join("");
+  document.getElementById("formGrid").innerHTML = FIELDS.map(f=>{
+    const orig = f.o ? (me[f.o]||"") : "";
+    const val = q && q[f.k]!==undefined ? q[f.k] : orig;
+    const req = f.req(me) ? ' <span class="req">*</span>' : '';
+    const ctl = f.area
+      ? `<textarea id="f_${f.k}" placeholder="${esc(f.ph)}" oninput="onEdit()">${esc(val)}</textarea>`
+      : `<input id="f_${f.k}" type="text" placeholder="${esc(f.ph)}" value="${esc(val)}" oninput="onEdit()" />`;
+    return `<div class="field ${f.wide?'wide':''}" id="w_${f.k}"><label for="f_${f.k}">${f.label}${req}</label>${ctl}
+      ${f.o?`<div class="orig">기존: ${esc(orig||"(비어 있음)")}</div>`:""}</div>`;
+  }).join("");
+  document.getElementById("mgrName").value = (q&&q._mgr)||"";
+  document.getElementById("mgrPhone").value = (q&&q._ph)||"";
+  document.getElementById("mgrEmail").value = (q&&q._em)||"";
+  document.getElementById("memo").value = (q&&q.memo)||"";
+  document.querySelectorAll('input[name="day"]').forEach(x=>{ x.checked = !!(q && q.day===x.value); });
+  document.getElementById("dayPick").classList.remove("missing");
+  document.getElementById("agreeChk").checked=false;
+  onEdit();
+}
+function renderStatus(){
+  const el=document.getElementById("branchStatus");
+  if(saved && saved.submitted){
+    el.innerHTML=`<span class="pill done">제출 완료</span><span class="when">최근 저장: ${fmtTime(saved.savedAt)} · 수정 후 다시 제출하면 갱신됩니다.</span>`;
+  } else {
+    el.innerHTML=`<span class="pill todo">미제출</span><span class="when">교육 참석자(실무 담당자)를 입력하고, 지사 정보를 확인한 뒤 제출해 주세요.</span>`;
+  }
+}
+function currentValues(){
+  const v={};
+  FIELDS.forEach(f=>{ v[f.k]=norm(document.getElementById("f_"+f.k).value); });
+  return v;
+}
+function onEdit(){
+  const v=currentValues(); let n=0;
+  FIELDS.forEach(f=>{
+    const w=document.getElementById("w_"+f.k);
+    const ch = f.o && v[f.k]!==norm(me[f.o]);
+    w.classList.toggle("changed", !!ch);
+    if(ch) n++;
+    if(v[f.k]) w.classList.remove("missing");
+  });
+  document.getElementById("chgCnt").textContent=n;
+}
+async function submitBranch(){
+  const v=currentValues();
+  const miss=FIELDS.filter(f=>f.req(me) && !v[f.k]);
+  miss.forEach(f=>document.getElementById("w_"+f.k).classList.add("missing"));
+  const mgr=norm(document.getElementById("mgrName").value), ph=norm(document.getElementById("mgrPhone").value), em=norm(document.getElementById("mgrEmail").value);
+  if(miss.length){ document.getElementById("w_"+miss[0].k).scrollIntoView({behavior:"smooth",block:"center"}); toast(`필수 항목을 입력해 주세요: ${miss.map(f=>f.label).join(", ")}`); return; }
+  if(!mgr || !ph || !/^\S+@\S+\.\S+$/.test(em)){ document.getElementById("mgrName").scrollIntoView({behavior:"smooth",block:"center"}); toast("교육 참석자(실무 담당자) 성명·연락처·이메일을 정확히 입력해 주세요."); return; }
+  const dayEl=document.querySelector('input[name="day"]:checked');
+  if(!dayEl){ const dp=document.getElementById("dayPick"); dp.classList.add("missing"); dp.scrollIntoView({behavior:"smooth",block:"center"}); toast("교육 참석 일자(12/21(월) 또는 12/22(화))를 선택해 주세요."); return; }
+  if(!document.getElementById("agreeChk").checked){ document.getElementById("agreeChk").scrollIntoView({behavior:"smooth",block:"center"}); toast("'위 지사 정보가 정확함을 확인하였습니다'에 체크해 주세요."); return; }
+  const btn=document.getElementById("submitBtn");
+  btn.disabled=true; btn.textContent="저장 중…";
+  const qty={...v, day:dayEl.value, memo:norm(document.getElementById("memo").value), _mgr:mgr, _ph:ph, _em:em};
+  const sub={code:me.c, name:me.n, qty, submitted:true, savedAt:new Date().toISOString()};
+  try{
+    await storeSave(sub);
+    saved=sub; renderStatus();
+    toast("제출되었습니다. 감사합니다!");
+  }catch(e){
+    toast("저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+  }finally{
+    btn.disabled=false; btn.textContent="제출하기";
+  }
+}
+
+/* ============ 관리자 ============ */
+function optionsInit(){
+  const fill=(id,vals)=>{ const el=document.getElementById(id); if(el.options.length>1) return; vals.forEach(x=>{ const o=document.createElement("option"); o.textContent=x; el.appendChild(o); }); };
+  fill("fRegion",[...new Set(BRANCHES.map(b=>b.rg))]);
+  fill("fRep",[...new Set(BRANCHES.map(b=>b.rep))].sort());
+}
+function rowOf(b){
+  const s=allCache[b.c]; const q=s&&s.qty?s.qty:null;
+  const val=f=> q && q[f.k]!==undefined ? q[f.k] : (f.o? (b[f.o]||"") : "");
+  return {b, s, q, vals:Object.fromEntries(FIELDS.map(f=>[f.k,val(f)])), chg:changedKeys(b,q)};
+}
+async function loadAdmin(){
+  optionsInit();
+  document.getElementById("kpis").innerHTML='<div class="note" style="padding:6px 0;">불러오는 중…</div>';
+  document.getElementById("brBody").innerHTML="";
+  try{ allCache=await storeAll(); }catch(e){ allCache={}; toast("데이터를 불러오지 못했습니다."); }
+  renderKpis(); renderTable();
+}
+function renderKpis(){
+  const done=b=>allCache[b.c]&&allCache[b.c].submitted;
+  const all=BRANCHES.filter(done).length;
+  const mid=BRANCHES.filter(b=>b.t==="중고등"), elt=BRANCHES.filter(b=>b.t==="ELT");
+  const chg=BRANCHES.filter(b=>done(b) && changedKeys(b,allCache[b.c].qty).length).length;
+  document.getElementById("subCount").textContent=all;
+  document.getElementById("totalCount").textContent=BRANCHES.length;
+  document.getElementById("subBar").style.width=(all/BRANCHES.length*100)+"%";
+  document.getElementById("kpis").innerHTML=`
+    <div class="kpi"><div class="k-name">중고등 제출</div><div class="k-val">${mid.filter(done).length} / ${mid.length}</div></div>
+    <div class="kpi"><div class="k-name">ELT 제출</div><div class="k-val">${elt.filter(done).length} / ${elt.length}</div></div>
+    <div class="kpi"><div class="k-name">정보 변경 신고 지사</div><div class="k-val">${chg}</div></div>
+    <div class="kpi"><div class="k-name">미제출</div><div class="k-val">${BRANCHES.length-all}</div></div>
+    <div class="kpi"><div class="k-name">12/21(월) 참석</div><div class="k-val">${BRANCHES.filter(b=>done(b)&&allCache[b.c].qty.day==="12/21(월)").length}</div></div>
+    <div class="kpi"><div class="k-name">12/22(화) 참석</div><div class="k-val">${BRANCHES.filter(b=>done(b)&&allCache[b.c].qty.day==="12/22(화)").length}</div></div>`;
+}
+function renderTable(){
+  const q=(document.getElementById("brQ").value||"").trim().toLowerCase();
+  const ft=document.getElementById("fType").value, fr=document.getElementById("fRegion").value,
+        fp=document.getElementById("fRep").value, fs=document.getElementById("fSub").value;
+  const list=[...BRANCHES]; if(allCache[TEST_BRANCH.c]) list.unshift(TEST_BRANCH);
+  const html=list.map(rowOf).filter(r=>{
+    const b=r.b, sub=r.s&&r.s.submitted;
+    if(b!==TEST_BRANCH){
+      if(ft!=="all" && b.t!==ft) return false;
+      if(fr!=="all" && b.rg!==fr) return false;
+      if(fp!=="all" && b.rep!==fp) return false;
+    }
+    if(fs==="done" && !sub) return false;
+    if(fs==="todo" && sub) return false;
+    if(fs==="chg" && !r.chg.length) return false;
+    const fd=document.getElementById("fDay").value;
+    if(fd!=="all" && !(r.q && r.q.day===fd)) return false;
+    if(q && ![b.n,b.c,b.a,r.vals.addr].some(x=>String(x||"").toLowerCase().includes(q))) return false;
+    return true;
+  }).map(r=>{
+    const b=r.b, sub=r.s&&r.s.submitted, c=k=>r.chg.includes(k)?' class="chg"':'';
+    const test=b===TEST_BRANCH;
+    return `<tr class="${sub?'':'notsub'}" ${test?'style="background:#fffbea"':''}>
+      <td>${esc(b.rg)}</td><td>${esc(b.t)}</td><td>${esc(b.a)}</td><td>${esc(b.g)}</td><td>${esc(b.c)}</td><td>${test?'🧪 ':''}${esc(b.n)}</td>
+      <td${c("close")}>${esc(r.vals.close)}</td><td${c("ceo")}>${esc(r.vals.ceo)}</td><td${c("tel")}>${esc(r.vals.tel)}</td>
+      <td${c("fax")}>${esc(r.vals.fax)}</td><td>${esc(r.vals.mobile)}</td><td class="addr${r.chg.includes("addr")?' chg':''}">${esc(r.vals.addr)}</td>
+      <td>${esc(b.rep)}</td><td>${esc(r.q&&r.q._mgr||"")}</td><td>${esc(r.q&&r.q._ph||"")}</td><td>${esc(r.q&&r.q._em||"")}</td><td><b>${esc(r.q&&r.q.day||"")}</b></td>
+      <td>${r.chg.length?r.chg.length+"건":""}</td><td class="addr">${esc(r.q&&r.q.memo||"")}</td>
+      <td>${test?'<span class="s-badge done">테스트</span>':(sub?'<span class="s-badge done">완료</span>':'<span class="s-badge todo">미제출</span>')}</td>
+      <td>${r.s?fmtTime(r.s.savedAt):""}</td></tr>`;
+  }).join("");
+  document.getElementById("brBody").innerHTML = html || '<tr><td colspan="21" style="padding:24px;color:var(--muted)">조건에 맞는 지사가 없습니다.</td></tr>';
+}
+
+/* ============ 엑셀 ============ */
+function exportXlsx(){
+  const rows=BRANCHES.map(rowOf);
+  const label=k=>FIELDS.find(f=>f.k===k).label;
+  // 1) 지사현황 (리스트 양식 + 취합 정보)
+  const s1=[["지역","구분","소재지","군별","거래처코드","지사명","마감시간","대표자","사무실번호","팩스","휴대폰","주 소","본사 담당자","참석자(실무 담당자)","참석자 연락처","참석자 이메일","참석일","제출여부","변경 항목","요청 사항","최근 저장"]];
+  rows.forEach(r=>{
+    const b=r.b, sub=r.s&&r.s.submitted;
+    s1.push([b.rg,b.t,b.a,b.g,b.c,b.n,r.vals.close,r.vals.ceo,r.vals.tel,r.vals.fax,r.vals.mobile,r.vals.addr,b.rep,
+      r.q&&r.q._mgr||"",r.q&&r.q._ph||"",r.q&&r.q._em||"",r.q&&r.q.day||"",sub?"제출":"미제출",r.chg.map(label).join(", "),r.q&&r.q.memo||"",r.s?fmtTime(r.s.savedAt):""]);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(s1);
+  ws1["!cols"]=[6,7,16,6,11,22,8,12,15,15,15,46,9,10,15,26,10,8,22,30,17].map(w=>({wch:w}));
+  ws1["!autofilter"]={ref:XLSX.utils.encode_range({s:{c:0,r:0},e:{c:s1[0].length-1,r:s1.length-1}})};
+
+  // 2) 변경내역
+  const s2=[["지역","구분","거래처코드","지사명","본사 담당자","항목","기존 값","변경 값","최근 저장"]];
+  rows.forEach(r=>r.chg.forEach(k=>{
+    const f=FIELDS.find(x=>x.k===k);
+    s2.push([r.b.rg,r.b.t,r.b.c,r.b.n,r.b.rep,f.label,r.b[f.o]||"",r.q[k],fmtTime(r.s.savedAt)]);
+  }));
+  if(s2.length===1) s2.push(["","","","","","(변경 신고 없음)"]);
+  const ws2=XLSX.utils.aoa_to_sheet(s2);
+  ws2["!cols"]=[6,7,11,22,9,10,40,40,17].map(w=>({wch:w}));
+
+  // 3) 담당자별 요약 (지역 × 본사 담당자)
+  const reps=[...new Set(BRANCHES.map(b=>b.rep))].sort(), regs=[...new Set(BRANCHES.map(b=>b.rg))];
+  const cnt=(f)=>BRANCHES.filter(f).length;
+  const isDone=b=>allCache[b.c]&&allCache[b.c].submitted;
+  const block=(title,f)=>{
+    const out=[[title],["지역",...reps,"계"]];
+    regs.forEach(rg=>{ const row=reps.map(p=>cnt(b=>b.rg===rg&&b.rep===p&&f(b))); out.push([rg,...row,row.reduce((a,x)=>a+x,0)]); });
+    const tot=reps.map(p=>cnt(b=>b.rep===p&&f(b))); out.push(["계",...tot,tot.reduce((a,x)=>a+x,0)]);
+    return out;
+  };
+  const s3=[...block("■ 거래처 수",()=>true),[],...block("■ 제출 완료",isDone),[],...block("■ 미제출",b=>!isDone(b))];
+  const ws3=XLSX.utils.aoa_to_sheet(s3);
+  ws3["!cols"]=[{wch:8},...reps.map(()=>({wch:9})),{wch:7}];
+
+  // 4) 미제출
+  const s4=[["지역","구분","소재지","군별","거래처코드","지사명","본사 담당자","사무실번호"]];
+  BRANCHES.filter(b=>!isDone(b)).forEach(b=>s4.push([b.rg,b.t,b.a,b.g,b.c,b.n,b.rep,b.te]));
+  const ws4=XLSX.utils.aoa_to_sheet(s4);
+  ws4["!cols"]=[6,7,16,6,11,22,9,15].map(w=>({wch:w}));
+
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, "참석자명단");
+  XLSX.utils.book_append_sheet(wb, ws2, "변경내역");
+  XLSX.utils.book_append_sheet(wb, ws3, "담당자별요약");
+  XLSX.utils.book_append_sheet(wb, ws4, "미제출");
+  // 5) 참석일별 명단
+  const s5=[];
+  ["12/21(월)","12/22(화)"].forEach(d=>{
+    const list=rows.filter(r=>r.s&&r.s.submitted&&r.q&&r.q.day===d);
+    s5.push([`■ ${d} 참석 (${list.length}개 지사)`]);
+    s5.push(["No","지역","구분","거래처코드","지사명","참석자","연락처","이메일","본사 담당자"]);
+    list.forEach((r,i)=>s5.push([i+1,r.b.rg,r.b.t,r.b.c,r.b.n,r.q._mgr||"",r.q._ph||"",r.q._em||"",r.b.rep]));
+    s5.push([]);
+  });
+  const ws5=XLSX.utils.aoa_to_sheet(s5);
+  ws5["!cols"]=[5,6,7,11,22,10,15,26,9].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws5, "참석일별명단");
+  XLSX.writeFile(wb, `엔이오더_지사참석자명단_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast("엑셀 파일을 내려받았습니다.");
+}
+
+/* 대상 표시 */
+const TGT_LABEL={mid:"중고등 전용",elt:"ELT 전용",all:"중고등·ELT 공용"};
+(function(){ const el=document.getElementById("tgtBadge"); el.textContent=TGT_LABEL[TARGET]; el.classList.add(TARGET); })();
+</script>
+</body>
+</html>
